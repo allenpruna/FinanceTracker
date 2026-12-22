@@ -26,19 +26,6 @@ import {
 } from "lucide-react";
 import { formatCurrency, formatDate, getDateRange, getPeriodLabel } from "@/lib/utils";
 import { Transaction, Category } from "@/types";
-import {
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-} from "recharts";
-
-const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"];
 
 interface DashboardPeriod {
   value: string;
@@ -202,20 +189,30 @@ export default function DashboardPage() {
               <CardTitle>Income vs Expense</CardTitle>
               <CardDescription>Monthly comparison</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={[
-                    { name: "Income", value: totalIncome },
-                    { name: "Expense", value: totalExpenses },
-                  ]}>
-                    <Tooltip />
-                    <Bar dataKey="value" fill="#10b981" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="value" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                    <Cell className={cx("")} />
-                  </BarChart>
-                </ResponsiveContainer>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-2 bg-muted/50 rounded-lg">
+                <span className="text-sm text-muted-foreground">Total Income</span>
+                <span className={`font-medium ${totalIncome > 0 ? "text-finance-income" : "text-muted-foreground"}`}>
+                  {formatCurrency(totalIncome)}
+                </span>
               </div>
+              <div className="flex items-center justify-between p-2 bg-muted/50 rounded-lg">
+                <span className="text-sm text-muted-foreground">Total Expense</span>
+                <span className={`font-medium ${totalExpenses > 0 ? "text-finance-expense" : "text-muted-foreground"}`}>
+                  {formatCurrency(totalExpenses)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between p-2 border border-input rounded-lg">
+                <span className="text-sm font-medium">Net</span>
+                <span className={`font-bold ${totalBalance >= 0 ? "text-finance-income" : "text-finance-expense"}`}>
+                  {formatCurrency(totalBalance)}
+                </span>
+              </div>
+              {totalIncome === 0 && totalExpenses === 0 && (
+                <p className="text-center text-sm text-muted-foreground py-4">
+                  No transactions yet. Add one to see your summary.
+                </p>
+              )}
             </CardContent>
           </Card>
 
@@ -224,30 +221,21 @@ export default function DashboardPage() {
               <CardTitle>Expense Breakdown by Category</CardTitle>
               <CardDescription>Where your money goes</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Tooltip />
-                    <Pie
-                      data={Object.entries(expenseByCategory).map(([name, value]) => ({
-                        name,
-                        value,
-                      }))}
-                      dataKey="value"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={80}
-                      fill="#8884d8"
-                      labelLine={false}
-                    >
-                      {Object.keys(expenseByCategory).map((_, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
+            <CardContent className="space-y-3">
+              {Object.entries(expenseByCategory).length > 0 ? (
+                Object.entries(expenseByCategory).map(([name, amount]) => (
+                  <div key={name} className="flex items-center justify-between p-2 bg-muted/50 rounded-lg">
+                    <span className="text-sm">{name}</span>
+                    <span className="text-sm font-medium text-finance-expense">
+                      -{formatCurrency(amount)}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-6 text-sm text-muted-foreground">
+                  No expenses recorded yet.
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -300,10 +288,6 @@ export default function DashboardPage() {
       </div>
     </div>
   );
-}
-
-function cx(...classes: string[]) {
-  return classes.filter(Boolean).join(" ");
 }
 
 function StatCard({
