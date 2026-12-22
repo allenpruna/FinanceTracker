@@ -41,11 +41,15 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
+  const [authError, setAuthError] = React.useState<string | null>(null);
 
   const onSubmit = async (values: z.infer<typeof loginSchema>) => {
+    setAuthError(null);
     const { error } = await signIn(values.email, values.password);
     if (!error) {
       router.push("/dashboard");
+    } else {
+      setAuthError(error?.message ?? "Login failed");
     }
   };
 
@@ -95,6 +99,7 @@ export default function LoginPage() {
                 </p>
               )}
             </div>
+            {authError && <p className="text-sm text-destructive text-center">{authError}</p>}
             <div className="flex items-center justify-between mb-2">
               <Link href="/auth/forgot-password" className="text-xs text-primary underline underline-offset-4">
                 Forgot password?

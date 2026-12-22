@@ -40,11 +40,15 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: { full_name: "", email: "", password: "", confirm_password: "" },
   });
+  const [authError, setAuthError] = React.useState<string | null>(null);
 
   const onSubmit = async (values: z.infer<typeof registerSchema>) => {
+    setAuthError(null);
     const { error } = await signUp(values.email, values.password, values.full_name);
     if (!error) {
       router.push("/dashboard");
+    } else {
+      setAuthError(error?.message ?? "Signup failed");
     }
   };
 
@@ -129,6 +133,7 @@ export default function RegisterPage() {
                 </p>
               )}
             </div>
+            {authError && <p className="text-sm text-destructive text-center">{authError}</p>}
             <Button type="submit" className="w-full mt-2" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? "Creating account..." : "Create account"}
             </Button>
