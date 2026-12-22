@@ -1,14 +1,14 @@
 "use client";
 
-import * as React from "react";
 import { AuthProvider } from "@/contexts/auth-context";
+import { DashboardShell } from "./dashboard-shell";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 export default function AppShell({ children }: LayoutProps) {
-  return <div className="min-h-screen bg-background">{children}</div>;
+  return <DashboardShell>{children}</DashboardShell>;
 }
 
 export function ClientWrapper({ children }: { children: React.ReactNode }) {
